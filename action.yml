@@ -1,21 +1,48 @@
-name: 'LaunchDarkly Code References (offline)'
-description: 'Count feature flag code references from a flag keys file, without the LaunchDarkly API'
+name: "LaunchDarkly Code References (offline)"
+description: "Count feature flag code references from a flag keys file, without the LaunchDarkly API"
 inputs:
-    flag-keys-file:
-        description: 'Path to a file containing feature flag keys, one per line'
-        required: true
-    dir:
-        description: 'Directory to scan, relative to the workspace'
-        required: false
-        default: '.'
-    out-dir:
-        description: 'If set, directory to write the CSV and reference-count JSON output to'
-        required: false
-        default: ''
+  flag-keys-file:
+    description: "Path to a file containing feature flag keys, one per line"
+    required: false
+  dir:
+    description: "Directory to scan, relative to the workspace"
+    required: false
+    default: "."
+  out-dir:
+    description: "If set, directory to write the CSV and reference-count JSON output to"
+    required: false
+    default: ""
+  accessToken:
+    description: "A token with write access to the LaunchDarkly project."
+    required: true
+  contextLines:
+    default: "2"
+    description: "The number of context lines above and below a code reference for the job to send to LaunchDarkly. By default, the flag finder will not send any context lines to LaunchDarkly. If < 0, it will send no source code to LaunchDarkly. If 0, it will send only the lines containing flag references. If > 0, it will send that number of context lines above and below the flag reference. You may provide a maximum of 5 context lines."
+    required: false
+  debug:
+    default: "false"
+    description: "Enable verbose debug logging."
+    required: false
+  lookback:
+    default: "10"
+    description: "Set the number of commits to search in history for whether you removed a feature flag from code. You may set to 0 to disable this feature. Setting this option to a high value will increase search time."
+    required: false
+  projKey:
+    description: "Key of the LaunchDarkly project associated with this repository. Found under Account Settings -> Projects in the LaunchDarkly dashboard. Cannot be combined with `projects` block in configuration file."
+    required: false
+  repoName:
+    description: "The repository name. Defaults to the current GitHub repository."
+    required: false
 runs:
-    using: 'docker'
-    image: 'Dockerfile'
-    env:
-        LD_FLAG_KEYS_FILE: ${{ inputs.flag-keys-file }}
-        LD_DIR: ${{ inputs.dir }}
-        LD_OUT_DIR: ${{ inputs.out-dir }}
+  using: "docker"
+  image: "Dockerfile"
+  env:
+    LD_CONTEXT_LINES: ${{ inputs.contextLines }}
+    LD_LOOKBACK: ${{ inputs.lookback }}
+    LD_PROJ_KEY: ${{ inputs.projKey }}
+    LD_REPO_NAME: ${{ inputs.repoName }}
+    LD_ACCESS_TOKEN: ${{ inputs.accessToken }}
+    LD_FLAG_KEYS_FILE: ${{ inputs.flag-keys-file }}
+    LD_DIR: ${{ inputs.dir }}
+    LD_OUT_DIR: ${{ inputs.out-dir }}
+    LD_DEBUG: ${{ inputs.debug }}
